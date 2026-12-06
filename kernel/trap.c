@@ -82,8 +82,26 @@ usertrap(void)
     kexit(-1);
 
   // give up the CPU if this is a timer interrupt.
-  if (which_dev == 2)
+  if (which_dev == 2) {
+#ifdef SCHEDULER_MLFQ
+    if (p->queue == 0) {
+      p->rr_ticks++;
+      if (p->rr_ticks >= 5) {
+        p->rr_ticks = 0;
+        yield();
+      }
+    }
+#elif defined(SCHEDULER_CFS)
+    p->vruntime += (1024 * 1000) / p->weight;
+    p->cfs_ticks++;
+    if (p->cfs_ticks >= p->time_slice) {
+      p->cfs_ticks = 0;
+      yield();
+    }
+#else
     yield();
+#endif
+  }
 
   prepare_return();
 
@@ -154,8 +172,28 @@ kerneltrap()
   }
 
   // give up the CPU if this is a timer interrupt.
-  if (which_dev == 2 && myproc() != 0)
+  if (which_dev == 2 && myproc() != 0) {
+#ifdef SCHEDULER_MLFQ
+    struct proc *p = myproc();
+    if (p->queue == 0) {
+      p->rr_ticks++;
+      if (p->rr_ticks >= 5) {
+        p->rr_ticks = 0;
+        yield();
+      }
+    }
+#elif defined(SCHEDULER_CFS)
+    struct proc *p = myproc();
+    p->vruntime += (1024 * 1000) / p->weight;
+    p->cfs_ticks++;
+    if (p->cfs_ticks >= p->time_slice) {
+      p->cfs_ticks = 0;
+      yield();
+    }
+#else
     yield();
+#endif
+  }
 
   // the yield() may have caused some traps to occur,
   // so restore trap registers for use by kernelvec.S's sepc instruction.
@@ -171,6 +209,7 @@ clockintr()
     ticks++;
     wakeup(&ticks);
     release(&tickslock);
+    mlfq_tick();
   }
 
   // ask for the next timer interrupt. this also clears
