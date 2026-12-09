@@ -21,6 +21,7 @@ main(int argc, char *argv[])
     volatile int x = 0;
     for (int k = 0; k < 5000000; k++)
       x += k;
+    (void)x;
     exit(0);
   }
 
