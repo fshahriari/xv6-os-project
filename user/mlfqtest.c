@@ -9,9 +9,9 @@ print_proc_queue(int pid, char *label)
   int n = getprocs(buf, 64);
   for (int i = 0; i < n; i++) {
     if (buf[i].pid == pid) {
-      printf("%s: pid=%d name=%s queue=%d wait=%d burst=%d conf=%d\n",
-        label, buf[i].pid, buf[i].name, buf[i].queue,
-        buf[i].wait_time, buf[i].burst_time, buf[i].confidence);
+      printf("%s: pid=%d name=%s queue=%d wait=%d burst=%d conf=%d\n", label,
+             buf[i].pid, buf[i].name, buf[i].queue, buf[i].wait_time,
+             buf[i].burst_time, buf[i].confidence);
       return;
     }
   }
@@ -24,8 +24,8 @@ main(int argc, char *argv[])
   int n = getprocs(buf, 64);
   for (int i = 0; i < n; i++) {
     if (buf[i].pid == 1 || buf[i].pid == 2) {
-      printf("init/sh: pid=%d name=%s queue=%d\n",
-        buf[i].pid, buf[i].name, buf[i].queue);
+      printf("init/sh: pid=%d name=%s queue=%d\n", buf[i].pid, buf[i].name,
+             buf[i].queue);
     }
   }
 
